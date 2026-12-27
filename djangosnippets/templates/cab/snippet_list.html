@@ -9,7 +9,7 @@
         <h1 class="my-20 text-center float-none font-header text-8xl md:text-left">{{ hits }} snippet{{ hits|pluralize }}</h1>
         <div class="my-4 flex justify-between px-4">
             <div></div>
-            {% component 'sorting_tabs' object_list=object_list / %}
+            {% if not static_export or request.path == '/snippets/' %}{% component 'sorting_tabs' object_list=object_list / %}{% endif %}
         </div>
     </header>
 {% endblock %}

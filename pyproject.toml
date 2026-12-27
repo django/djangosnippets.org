@@ -19,7 +19,7 @@ dependencies = [
   "markdown",
   "pillow",
   "psycopg2-binary",
-  "pydantic",
+  "pydantic==2.12.5",
   "pygments",
   "python-akismet",
   "python-dotenv",

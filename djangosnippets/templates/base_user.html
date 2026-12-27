@@ -3,6 +3,7 @@
 {% block bodyclass %}user{% endblock %}
 
 {% block secondary_nav %}
+{% if not static_export %}
 <nav id="subnav">
     <ul>
     {% if request.user.is_authenticated %}
@@ -15,4 +16,5 @@
     <li><a href="{% url 'cab_user_bookmarks' %}">Your bookmarks</a></li>
     </ul>
 </nav>
+{% endif %}
 {% endblock %}

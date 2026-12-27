@@ -208,3 +208,7 @@ assets/
 node_modules
 
 theme/static/css/dist/styles.css
+
+# Static export
+/dist/
+*.dump

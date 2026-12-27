@@ -11,7 +11,8 @@
 {% block content_header %}{{ object.title }}{% endblock %}
 
 {% block content %}
-<div class="columns large-12">
+<div class="columns large-12"{% if static_export %} data-pagefind-body{% endif %}>
+  {% if static_export %}<p class="sr-only" data-pagefind-meta="title">{{ object.title }}</p>{% endif %}
   <dl id="meta">
     <dt>Author:</dt>
     <dd><a href="{{ object.author.get_absolute_url }}">{{ object.author.username }}</a></dd>
@@ -21,9 +22,9 @@
     <dd><a href="{{ object.language.get_absolute_url }}">{{ object.language.name }}</a></dd>
     <dt>Version:</dt>
     <dd>{{ object.get_version }}</dd>
-    {% if obj.tags %}
+    {% if object.tags.all %}
       <dt>Tags:</dt>
-      <dd>{% for tag in object.tags.all %}<a href="{% url 'cab_snippet_matches_tag' tag.slug %}">{{ tag.name }}</a> {% endfor %}</dd>
+      <dd>{% for tag in object.tags.all %}{% url 'cab_snippet_matches_tag' tag.slug as tag_url %}<a href="{{ tag_url }}">{{ tag.name }}</a> {% endfor %}</dd>
     {% endif %}
     <dt>Score:</dt>
     <dd>{{ object.rating_score }} (after {{ object.ratings.count }} ratings)</dd>
@@ -47,12 +48,17 @@
     {% if user.is_authenticated %}
     <li><a class="actions__flag" href="{% url 'cab_snippet_flag' object.id %}" title="Flag this snippet"><i class="fa fa-fw fa-warning"></i><span>Flag this snippet</span></a></li>
     {% endif %}
+    {% if static_export %}
+    <li><a href="/snippets/{{ object.id }}/download.txt" download="{{ object.id }}.{{ object.language.file_extension }}" title="Download"><i class="fa fa-fw fa-arrow-circle-o-down"></i><span>Download</span></a></li>
+    <li><a href="/snippets/{{ object.id }}/raw.txt" title="Raw"><i class="fa fa-fw fa-align-left"></i><span>Raw</span></a></li>
+    {% else %}
     <li><a href="{% url 'cab_snippet_download' snippet_id=object.id %}" type="{{ object.language.mime_type }}" title="Download"><i class="fa fa-fw fa-arrow-circle-o-down"></i><span>Download</span></a></li>
     <li><a href="{% url 'cab_snippet_raw' snippet_id=object.id %}" title="Raw"><i class="fa fa-fw fa-align-left"></i><span>Raw</span></a></li>
+    {% endif %}
   </ul>
   <div id="description">{{ object.description_html|safe }}</div>
   {{ object.highlighted_code|safe }}
-  <section id="more">
+  <section id="more" data-pagefind-ignore>
     <h2>More like this</h2>
     {% cache 600 mlt object.pk %}
       <ol>
@@ -73,20 +79,22 @@
       <div class="bg-gray-100 rounded-md border border-base-gray-400 mt-4">
           <dt id="c{{ comment.id }}" class="bg-neutral-200 rounded-t-md px-2 pt-1"><a href="{{ comment.user.get_absolute_url }}">{% user_display comment.user %}</a> (on {{ comment.submit_date|date:"F j, Y" }}):</dt>
           <dd class="px-2 pt-2">{{ comment.comment|safe_markdown }}
-          <p class="px-2"><a href="{{ comment.get_absolute_url }}">#</a></p></dd>
+          <p class="px-2"><a href="{% if static_export %}#c{{ comment.id }}{% else %}{{ comment.get_absolute_url }}{% endif %}">#</a></p></dd>
       </div>
     {% endfor %}
     </dl>
-    {% render_comment_form for object %}
+    {% if not static_export %}{% render_comment_form for object %}{% endif %}
   </section>
 {% endblock %}
 {% block sidebar %}{% endblock %}
 {% block extra_body %}
 {{ block.super }}
+{% if not static_export %}
 <form id="flagform" method="POST" action="flag/">
   {% csrf_token %}
   {{ flag_form.as_p }}
   <button type="submit">Flag this snippet</button>
 </form>
+{% endif %}
 </div>
 {% endblock %}

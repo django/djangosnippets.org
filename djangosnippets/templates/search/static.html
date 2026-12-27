@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+
+{% block head_title %}Search{% endblock %}
+{% block content_header %}Search{% endblock %}
+
+{% block content %}
+<link href="/pagefind/pagefind-ui.css" rel="stylesheet">
+<div id="search"></div>
+<noscript>Search needs JavaScript.</noscript>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="/pagefind/pagefind-ui.js"></script>
+<script>
+  const search = new PagefindUI({ element: "#search", showSubResults: false });
+  const query = new URLSearchParams(window.location.search).get("q");
+  if (query) search.triggerSearch(query);
+</script>
+{% endblock %}

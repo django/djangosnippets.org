@@ -45,7 +45,11 @@ class Language(models.Model):
 
 class SnippetManager(models.Manager):
     def top_authors(self):
-        return User.objects.annotate(score=Count("snippet")).order_by("-score", "username")
+        authors = User.objects.annotate(score=Count("snippet")).order_by("-score", "username")
+        if getattr(settings, "STATIC_EXPORT", False):
+            # Do not publish the names of accounts which never posted anything.
+            authors = authors.filter(score__gt=0)
+        return authors
 
     def top_tags(self):
         return self.model.tags.most_common().order_by("-num_times", "name")
